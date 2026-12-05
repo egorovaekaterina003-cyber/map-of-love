@@ -1,0 +1,25 @@
+<!-- Вставить в otpuskayu.html прямо перед </body>. В SHEET_URL — та же ссылка из Apps Script, что и в диагностике. -->
+<script>
+(function () {
+  var SHEET_URL = 'ВСТАВЬ_СЮДА_ССЫЛКУ_ИЗ_APPS_SCRIPT';
+  var q = new URLSearchParams(location.search), sent = false;
+  var root = document.querySelector('form') || document;
+  var em = root.querySelector('input[type=email]');
+  if (em && q.get('email') && !em.value) em.value = q.get('email');   // почта из диагностики подставится сама
+  function val(sel) { var x = root.querySelector(sel); return x ? x.value.trim() : ''; }
+  function go() {
+    if (sent) return;
+    var box = root.querySelector('input[type=checkbox]');
+    var d = { type: 'form', sid: q.get('sid') || '', name: val('input[type=text], input:not([type])'), email: val('input[type=email]'),
+              phone: val('input[type=tel]'), agree: !!(box && box.checked), hook: q.get('hook') || '', index: q.get('index') || '' };
+    if (!d.name || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(d.email) || d.phone.replace(/\D/g, '').length < 10 || !d.agree) return;
+    sent = true;
+    fetch(SHEET_URL, { method: 'POST', mode: 'no-cors', keepalive: true, headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(d) });
+  }
+  if (root.tagName === 'FORM') root.addEventListener('submit', go, true);
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('button, input[type=submit]');
+    if (b && /отправ/i.test(b.innerText || b.value || '')) go();
+  }, true);
+})();
+</script>
