@@ -419,7 +419,7 @@ function render(){
   const bk = app.querySelector('#bk'); if (bk) bk.onclick = back;
   const g2 = app.querySelector('#go2'); if (g2) g2.onclick = () => { S.started2 = true; track('q2_start'); go({ view:'q2', i:0 }); };
   const nt = app.querySelector('#nt');
-  const cta = app.querySelector('#cta'); if (cta) cta.onclick = () => { track('cta_click', { view:S.view }); S.f.cta = 1; sendRow(); setTimeout(() => { location.href = formLink(); }, 250); };
+  const cta = app.querySelector('#cta'); if (cta) cta.onclick = () => { track('cta_click', { view:S.view }); S.f.cta = 1; sendRow(); const w = window.open(formLink(), '_blank'); if (!w) location.href = formLink(); };
   const sh = app.querySelector('#share'); if (sh) sh.onclick = async () => {
     track('share_click'); S.f.share = 1; sendRow();
     const url = location.origin + location.pathname;
