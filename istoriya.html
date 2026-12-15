@@ -2282,12 +2282,18 @@ const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2
 const LIVE = /^https:\/\/script\.google\.com\//.test(SHEET_URL);
 window.dataLayer = window.dataLayer || [];
 const track = (event, p) => { try { window.dataLayer.push({ event, ...(p || {}) }); if (YM_ID && window.ym) window.ym(+YM_ID, 'reachGoal', event, p || {}); } catch (e) {} };
+/* источник перехода: ?utm_source=…&utm_campaign=… (или ?src=…); по ссылке подруги — «подруга»; запоминается для повторных заходов */
+const SRC = (() => { try { const q = new URLSearchParams(location.search), cl = v => (v || '').replace(/[<>]/g, '').trim().slice(0, 60);
+  let v = cl(q.get('utm_source') || q.get('src')); const c = cl(q.get('utm_campaign')); if (v && c) v += ' / ' + c;
+  if (!v && q.get('her')) v = 'подруга';
+  try { if (v) localStorage.setItem('ist_src', v); else v = localStorage.getItem('ist_src') || ''; } catch (e) {}
+  return v || 'прямой заход'; } catch (e) { return ''; } })();
 const send = d => { if (!LIVE) return;
-  try { fetch(SHEET_URL, { method:'POST', mode:'no-cors', keepalive:true, headers:{ 'Content-Type':'text/plain;charset=utf-8' }, body:JSON.stringify({ sid:S.sid, ...d }) }); } catch (e) {} };
+  try { fetch(SHEET_URL, { method:'POST', mode:'no-cors', keepalive:true, headers:{ 'Content-Type':'text/plain;charset=utf-8' }, body:JSON.stringify({ sid:S.sid, src:SRC, ...d }) }); } catch (e) {} };
 /* Заявка: ждём ответа «ok» от таблицы, при сбое — повтор */
 const sendSure = async d => { if (!LIVE) return 'preview';
   for (let t = 0; t < 2; t++) { try {
-    const r = await fetch(SHEET_URL, { method:'POST', headers:{ 'Content-Type':'text/plain;charset=utf-8' }, body:JSON.stringify({ sid:S.sid, ...d }) });
+    const r = await fetch(SHEET_URL, { method:'POST', headers:{ 'Content-Type':'text/plain;charset=utf-8' }, body:JSON.stringify({ sid:S.sid, src:SRC, ...d }) });
     if (r.ok && /^ok/.test(await r.text())) return 'ok'; } catch (e) {} await new Promise(r => setTimeout(r, 1200)); }
   return 'fail'; };
 const BASE = location.origin + location.pathname;
